@@ -1,0 +1,35 @@
+/node_modules
+/oh_modules
+/local.properties
+/.idea
+**/build
+/.hvigor
+.cxx
+/.clangd
+/.clang-format
+/.clang-tidy
+**/.test
+/.appanalyzer
+/.sign/
+
+# Local tools and environment
+.DS_Store
+.codegraph/
+__pycache__/
+.env
+.env.*
+!.env.example
+
+# Signing credentials and packaged builds
+*.p12
+*.p7b
+*.cer
+*.csr
+*.pem
+*.key
+*.jks
+*.keystore
+*.hap
+*.app
+*.hsp
+*.har

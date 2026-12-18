@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+    width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>EchoEcho</title>
+  <defs>
+    <linearGradient id="pine" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop stop-color="#177969"/>
+      <stop offset=".52" stop-color="#0B5C53"/>
+      <stop offset="1" stop-color="#063737"/>
+    </linearGradient>
+    <rect id="field" width="1024" height="1024" fill="url(#pine)"/>
+    <image id="echo" width="1024" height="1024" xlink:href="echo.png"/>
+    <clipPath id="corner">
+      <rect width="1024" height="1024" rx="256"/>
+    </clipPath>
+    <g id="launcher">
+      <rect width="1024" height="1024" fill="transparent"/>
+      <use xlink:href="#echo" transform="translate(102 86) scale(.8)"/>
+    </g>
+  </defs>
+  <g clip-path="url(#corner)">
+    <use xlink:href="#field"/>
+    <use xlink:href="#echo" transform="translate(77 60) scale(.85)"/>
+  </g>
+</svg>

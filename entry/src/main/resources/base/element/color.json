@@ -1,0 +1,40 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#FCFBF7"
+    },
+    {
+      "name": "paper",
+      "value": "#FCFBF7"
+    },
+    {
+      "name": "ink",
+      "value": "#172E2B"
+    },
+    {
+      "name": "secondary",
+      "value": "#586963"
+    },
+    {
+      "name": "pine",
+      "value": "#126557"
+    },
+    {
+      "name": "tint",
+      "value": "#E7F1EB"
+    },
+    {
+      "name": "rule",
+      "value": "#DFE5DE"
+    },
+    {
+      "name": "highlight",
+      "value": "#FFE6AC"
+    },
+    {
+      "name": "on_pine",
+      "value": "#FFFFFF"
+    }
+  ]
+}

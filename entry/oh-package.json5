@@ -1,0 +1,12 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "EchoEcho reader, audio player and English-Chinese dictionary.",
+  "main": "",
+  "author": "",
+  "license": "GPL-3.0-only",
+  "dependencies": {
+    "htmlparser2": "10.0.0",
+    "sherpa_onnx": "file:./libs/sherpa_onnx-v1.13.8.har"
+  }
+}

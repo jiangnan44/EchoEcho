@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "EchoEcho 英文阅读"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "收藏、阅读和收听英文文章"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "EchoEcho"
+    }
+  ]
+}

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EchoEcho · 阅读与听读交互草图</title>
+<style>
+:root{color-scheme:light;--ink:#172e2b;--muted:#586963;--green:#126557;--line:#e2e7df;--paper:#fcfbf7;--soft:#e7f1eb;--gold:#ffe6ac;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;color:var(--ink);background:radial-gradient(ellipse at 78% 34%,#f8f7ee,transparent 54%),#e8eee8;font:15px/1.5 system-ui,"PingFang SC",sans-serif}
+button,input{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0;min-height:48px;min-width:48px;cursor:pointer;border-radius:12px}
+button:hover{background-color:#17624e0e}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #bd6c22;outline-offset:-3px}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+h1,h2,h3,p{margin:0}
+.stage{display:grid;grid-template-columns:300px 392px;align-items:center;gap:clamp(44px,10vw,152px);padding:32px 18px}
+.brand{display:flex;align-items:center;gap:10px;font: bold 25px var(--serif);letter-spacing:-1px}
+.logo{display:grid;place-items:center;width:35px;height:35px;border-radius:12px;background:var(--green);color:white}
+aside h1{font-size:30px;line-height:1.35;font-weight:600;margin:38px 0 10px}
+aside p{color:var(--muted);line-height:1.8;font-size:14px;text-wrap:pretty}
+nav{display:grid;gap:5px;margin:27px 0}
+nav button{gap:17px;padding:0 15px;justify-content:flex-start;color:var(--muted);font-weight:500}
+nav button small{font:12px var(--serif);letter-spacing:1px}
+nav button[aria-current=true]{background:#fffdf7;color:var(--green);box-shadow:0 4px 15px #1f393007;font-weight:650}
+nav button[aria-current=true]::after{content:"";width:7px;height:7px;margin-left:auto;border-radius:50%;background:var(--green)}
+aside .note{font-size:12px;line-height:1.9;border-top:1px solid #ccd8d0;padding-top:16px}
+#phone{width:100%;height:clamp(660px,calc(100svh - 64px),806px);background:var(--paper);border:7px solid #20332e;border-radius:46px;overflow:hidden;box-shadow:0 32px 62px #1d342728,0 8px 15px #1d342719;display:flex;flex-direction:column;position:relative;isolation:isolate}
+#screen{flex:1;display:flex;flex-direction:column;min-height:0;--size:19px;--leading:1.75}
+.status{display:flex;justify-content:space-between;align-items:center;padding:12px 24px 3px;font-size:12px;font-weight:650}
+.status svg{width:48px;height:16px}
+.gesture{height:4px;width:106px;margin:10px auto 8px;background:var(--ink);border-radius:8px;flex-shrink:0;opacity:.86}
+header{display:flex;align-items:center;justify-content:space-between;min-height:60px;padding:0 9px;gap:3px;position:relative;flex-shrink:0}
+header h2{font-weight:600;font-size:18px;position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;white-space:nowrap}
+.actions{display:flex;align-items:center}
+.green,.saved{color:var(--green)}
+.saved svg{fill:currentColor}
+.scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cad8ce transparent;padding:0 21px 18px;flex:1;min-height:0}
+.muted,small,.line{font-size:13px;color:var(--muted)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.kicker{margin-top:14px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.row{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.entry{display:block;text-align:left;padding:20px 0 21px;flex:1;min-width:0;border-radius:0}
+.entry strong{display:block;font:600 22px/1.27 var(--serif);letter-spacing:-.35px;text-wrap:balance;overflow-wrap:anywhere}
+.entry .line{margin:10px 0 0;font-size:12px}
+.entry .state{color:var(--green);white-space:nowrap}
+.sample{display:block;font:16px/1.4 var(--serif);color:var(--muted);margin-top:7px}
+.track{height:3px;overflow:hidden;background:#e5e9df;display:block;border-radius:3px;width:100%}
+.track i{display:block;height:100%;background:var(--green);border-radius:inherit}
+.entry .track{margin-top:13px;width:66px}
+form{display:flex;align-items:center;width:100%;gap:3px;min-width:0}
+input{border:0;background:#eaf0ea;min-height:42px;border-radius:15px;padding:0 13px;flex:1;min-width:0;width:100%;font-size:16px}
+.chip{background:var(--soft);color:var(--green);border-radius:22px;padding:0 15px;margin:10px 6px 0 0}
+.empty{padding-top:24%;text-align:center}
+.empty p{font-size:14px;color:var(--muted);margin:7px 0 12px}
+article h1{font:600 31px/1.14 var(--serif);letter-spacing:-.7px;text-wrap:balance;margin:15px 0 10px}
+article .meta{margin-bottom:23px;padding-bottom:19px;border-bottom:1px solid var(--line)}
+article p,.specimen{font:var(--size)/var(--leading) var(--serif);margin:0 0 16px;overflow-wrap:anywhere}
+mark{color:var(--ink);background:var(--gold);border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark::before{content:"";display:inline-block;width:3px;height:.78em;background:#935615;border-radius:2px;margin:0 .22em 0 .1em}
+footer{padding:16px 0;font-size:13px;border-top:1px solid var(--line);color:var(--muted)}
+.panel{background:var(--paper);border-top:1px solid var(--line);padding:0 20px 5px;box-shadow:0 -8px 22px #13251506;flex-shrink:0}
+.panel .line{color:var(--green);font-weight:600}
+.panel .line span{display:flex;gap:6px;align-items:center}
+.panel .line svg{width:18px}
+.panel .controls{margin-top:13px;display:flex;justify-content:center;gap:27px;align-items:center}
+.main,.main:hover{color:#fff;background:var(--green);width:56px;height:56px;border-radius:50%}
+.main:hover{filter:brightness(1.08)}
+#follow{display:flex;align-self:center;padding:0 15px;background:var(--soft);border-radius:22px;color:var(--green);margin:4px auto;font-size:13px}
+[hidden]{display:none!important}
+.group{padding:18px 0;border-bottom:1px solid var(--line)}
+.group h3{font-size:15px;font-weight:550;margin-bottom:9px}
+.group .line{padding-top:4px}
+.specimen{margin:17px 0 0;background:#edf1e9;border-radius:15px;padding:16px}
+.options{display:flex;background:#e9eee8;border-radius:14px;padding:3px;gap:4px}
+.options button{flex:1;font-size:14px}
+.options .selected{background:#fff;color:var(--green);box-shadow:0 1px 4px #1325151c;font-weight:600}
+#toast{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:10px 17px;font-size:13px;border-radius:20px;background:#183d35;color:#fff;pointer-events:none;z-index:4}
+#toast:empty{display:none}
+dialog{width:min(320px,86vw);border:none;border-radius:22px;padding:22px;background:var(--paper);color:var(--ink);box-shadow:0 15px 45px #0a161c30}
+dialog::backdrop{background:#172e2b55}
+dialog div{display:flex;justify-content:flex-end;gap:18px;margin-top:15px}
+#confirm{color:#a43820}
+@media(max-width:790px){
+ .stage{width:min(425px,100%);display:flex;flex-direction:column;padding:12px 8px;gap:10px}
+ aside{width:100%}aside .brand,aside h1,aside p:not(.note),nav small{display:none}
+ nav{display:flex;gap:1px;margin:0;justify-content:space-between}
+ nav button{font-size:12px;min-width:0;min-height:40px;padding:0 5px;justify-content:center;white-space:nowrap;flex:1}
+ nav button[aria-current=true]::after{display:none}
+ aside .note{padding:0 6px;border:0;font-size:11px;line-height:1.5;text-align:center;margin-top:6px}
+ #phone{height:clamp(540px,calc(100svh - 115px),790px);border-width:4px;border-radius:32px}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+<aside>
+  <div class="brand"><span class="logo" id="logo"></span> EchoEcho</div>
+  <h1>从一篇英文开始</h1>
+  <p>搜一搜 <b>rain</b>，收藏一篇短文。回到列表，打开文章，点右上角的耳机听读。</p>
+  <nav aria-label="预览场景" id="scenes"></nav>
+  <p class="note">交互草图 · 仅使用本地样文，播放进度为模拟，无声音。刷新后恢复初始状态。</p>
+</aside>
+<section id="phone" aria-label="手机界面预览">
+  <div class="status" aria-hidden="true">9:41<svg viewBox="0 0 48 16"><path d="M2 13v-2m4 2V9m4 4V6m4 7V3"/><rect x="23" y="3" width="20" height="10" rx="3" stroke-width="1.2"/><path d="M46 7v2"/><rect x="25.5" y="5.5" width="14" height="5" rx="1" fill="currentColor" stroke="none"/></svg></div>
+  <main id="screen"></main>
+  <div id="toast" role="status"></div>
+  <div class="gesture"></div>
+</section>
+<dialog id="remove" aria-label="确认移除"><p>移除这篇文章及本机阅读、收听进度？</p><div><button data-do="cancel">取消</button><button id="confirm" data-do="remove">移除</button></div></dialog>
+</div>
+<script>
+const $ = id => document.getElementById(id)
+const paths = {
+ wave:'M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4',
+ gear:'M10 2h4l.7 2.7 2 .9 2.6-1 2.1 3.5-2 2.1.1 1.8-.1 1.8 2 2.1-2.1 3.5-2.6-1-2 .9L14 22h-4l-.7-2.7-2-.9-2.6 1-2.1-3.5 2-2.1-.1-1.8.1-1.8-2-2.1 2.1-3.5 2.6 1 2-.9ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z',
+ search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
+ back:'M15 4l-8 8 8 8', save:'M6 5q0-2 2-2h8q2 0 2 2v16l-6-4-6 4Z',
+ listen:'M3 15v-3a9 9 0 0 1 18 0v3M3 14q0-2 2-2h2v8H5q-2 0-2-2ZM21 14q0-2-2-2h-2v8h2q2 0 2-2Z',
+ close:'M6 6l12 12M6 18 18 6',prev:'M5 5v14M19 5 8 12l11 7Z',next:'M19 5v14M5 5l11 7-11 7Z',
+ pause:'M7 5h3v14H7ZM14 5h3v14h-3Z',play:'M7 4l12 8-12 8Z'
+}
+const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[key]+'" fill="'+(['play','pause','prev','next'].includes(key)?'currentColor':'inherit')+'"/></svg>'
+const button = (action,key,label,cls='',disabled=false) => '<button data-do="'+action+'" aria-label="'+label+'" title="'+label+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+icon(key)+'</button>'
+const scenes = {home:'我的文章',search:'搜索',reader:'阅读',listen:'听读',settings:'设置'}
+$('logo').innerHTML=icon('wave')
+$('scenes').innerHTML=Object.entries(scenes).map(([id,label],i)=>'<button data-do="scene:'+id+'"><small>0'+(i+1)+'</small>'+label+'</button>').join('')
+const stories=[
+ ['A Small Window on the Sea',[
+  ['The first thing I do each morning is open the window.','From my desk, the ocean looks like a single line of blue.'],
+  ['Today a small boat crosses that line.','For a minute, it seems to stand still.','Then I notice the white trail growing longer behind it.'],
+  ['I used to think a good view needed a wide window.','Now I like this narrow one.','It makes me slow down and look for changes.'],
+  ['By the time my tea is ready, the boat is gone.','The sea is still moving.']
+ ]],
+ ['When the City Falls Asleep',[
+  ['At night, my street has a different rhythm.','Shops close and the last bus turns the corner.'],
+  ['In a kitchen across the road, a baker starts work.','While we sleep, she folds dough under a small yellow lamp.'],
+  ['I know morning is near when I smell warm bread.','It reaches my window before the sun does.']
+ ]],
+ ['The Music Between Notes',[
+  ['My piano teacher puts a pencil on the keys.','She wants me to listen before I play again.'],
+  ['I can hear a clock in the hall and a bird outside.','She lifts the pencil.','This time I let each note fade before I touch the next one.'],
+  ['The music sounds different.','There is room in it for the bird.']
+ ]],
+ ['A Garden on the Roof',[
+  ['We carry three pots of soil up six flights of stairs.','On the roof, the wind is stronger than we expect.'],
+  ['A neighbor brings an old wooden box.','We lay it on its side to shelter the young plants.'],
+  ['Two months later, we pick our first tomato.','We cut it into four small pieces and share it.']
+ ]],
+ ['The Sound of Rain',[
+  ['I know when it starts to rain without looking up.','The first drops strike the tin roof above the kitchen.'],
+  ['A minute later, the leaves outside begin to shake.','Water gathers at the end of each leaf and falls into a bowl on the steps.'],
+  ['The bowl has a deep, clear voice.','As it fills, the sound changes.','I sit on the stairs and listen until the rain stops.']
+ ]],
+ ['After the Rain',[
+  ['A puddle at the bus stop holds a picture of the sky.','A child steps into it and the clouds break into tiny pieces.'],
+  ['The bus is late today.','By the time it arrives, the sky has put itself back together.']
+ ]]
+]
+const screenEl=$('screen'), saved=[0,1,2,3],positions={},heard={}
+let page='home',from='home',id=0,query='',draft='',font=1,spacing=1,expanded=false,playing=false,cursor=0,following=true,timer,message
+const count = i => stories[i][1].flat().join(' ').split(/\s+/).length
+const total = () => stories[id][1].flat().length
+const back=button('back','back','返回')
+const favorite=i=>button('save:'+i,'save',saved.includes(i)?'移除收藏':'收藏文章',saved.includes(i)?'saved':'')
+const progress=percent=>'<span class="track"><i style="width:'+percent+'%"></i></span>'
+function notify(s=''){clearTimeout(message);$('toast').textContent=s;if(s) message=setTimeout(()=>notify(),1900)}
+function row(i,search=false){
+ const story=stories[i], pct=positions['pct'+i]||0
+ return '<div class="row"><button class="entry" data-do="open:'+i+'"><strong lang="en">'+story[0]+'</strong>'+
+ (search?'<span lang="en" class="sample">'+story[1][0][0]+'</span>':'')+
+ '<span class="line">EchoEcho 样文 · '+count(i)+' 词'+(search?'':'<span class="state">'+(pct===100?'已读完':pct?'已读 '+pct+'%':'未读')+'</span>')+'</span>'+
+ (!search && pct>0 && pct<100?progress(pct):'')+'</button>'+(search?favorite(i):'')+'</div>'
+}
+function home(){
+ return '<header>'+button('settings','gear','设置')+'<h2>我的文章</h2>'+button('search','search','搜索文章')+'</header><div class="scroll" id="scroll">'+
+ (saved.length?'<div class="line kicker"><span>'+saved.length+' 篇收藏</span><span>最近收藏在前</span></div>'+saved.map(i=>row(i)).join(''):
+ '<div class="empty"><h3>还没有收藏的文章</h3><button class="chip" data-do="search">搜索英文文章</button></div>')+'</div>'
+}
+function search(){
+ const ids=stories.map((s,i)=>i).filter(i=>stories[i].flat(2).join(' ').toLowerCase().includes(query.toLowerCase()))
+ return '<header>'+back+'<form id="find"><input type="search" id="q" placeholder="搜索英文文章" aria-label="关键词" maxlength="100" autocomplete="off"><button type="submit" class="green">搜索</button></form></header><div class="scroll" id="scroll">'+
+ '<div class="line kicker">EchoEcho 样文库'+(query?'<span>'+ids.length+' 条结果</span>':'')+'</div>'+
+ (query?(ids.length?ids.map(i=>row(i,true)).join(''):'<div class="empty"><h3>没有找到相关文章</h3><p>试试 rain、ocean 或 music</p></div>'):
+ '<div style="margin-top:20px"><p class="muted">试试这些关键词</p>'+['rain','ocean','music','sleep'].map(k=>'<button data-do="word:'+k+'" class="chip">'+k+'</button>').join('')+'</div>')+'</div>'
+}
+function reader(){
+ let n=0
+ const text=stories[id][1].map(lines=>'<p>'+lines.map(s=>'<span id="s'+n+++'">'+s+'</span>').join(' ')+'</p>').join('')
+ return '<header>'+back+'<div class="actions">'+favorite(id)+button('listen','listen','收听文章','green')+'</div></header><div class="scroll" id="scroll"><article lang="en"><h1>'+stories[id][0]+'</h1><div class="line meta" lang="zh-CN">EchoEcho 样文 · '+count(id)+' 词</div>'+text+
+ '<footer lang="zh-CN">EchoEcho 原创交互样文 · 仅供预览</footer></article></div><button id="follow" data-do="follow" hidden>回到朗读处</button><div id="player"></div>'
+}
+function choices(key,labels,value){
+ return '<div class="options">'+labels.map((l,i)=>'<button data-do="'+key+':'+i+'" class="'+(i===value?'selected':'')+'" aria-pressed="'+(i===value)+'">'+l+'</button>').join('')+'</div>'
+}
+function settings(){
+ return '<header>'+back+'<h2>设置</h2></header><div class="scroll" id="scroll"><p class="specimen" lang="en">The sea is still moving.</p>'+
+ '<div class="group"><h3>正文字号</h3>'+choices('font',['小','标准','大'],font)+'</div><div class="group"><h3>行距</h3>'+choices('spacing',['紧凑','舒适','宽松'],spacing)+'</div>'+
+ '<div class="group"><h3>英文语音</h3><div class="line">英语（美国）<span class="green">模拟已安装</span></div></div>'+
+ '<div class="group"><h3>内容来源与隐私</h3><p class="muted">本草图仅检索本地英文样文。正式版将向所选来源提交关键词，收藏的文章保存在本机。</p></div></div>'
+}
+function readPosition(){
+ const box=$('scroll')
+ if(page!=='reader'||!saved.includes(id)||!box)return
+ let k=0
+ while(k+1<total() && $('s'+k).getBoundingClientRect().bottom<=box.getBoundingClientRect().top) k++
+ positions['anchor'+id]=box.scrollTop>80?k:-1
+ positions['pct'+id]=Math.round(100*(box.scrollTop+box.clientHeight)/box.scrollHeight)
+}
+function render(preserve=false){
+ const previous=preserve?$('scroll')?.scrollTop||0:0
+ const active=expanded?'listen':page
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.do==='scene:'+active)))
+ screenEl.style.setProperty('--size',[16,19,22][font]+'px')
+ screenEl.style.setProperty('--leading',[1.5,1.75,2][spacing])
+ screenEl.innerHTML=({home,search,reader,settings})[page]()
+ const box=$('scroll')
+ if(page==='search'){
+   $('q').value=draft
+   $('q').oninput=e=>draft=e.target.value
+   $('find').onsubmit=e=>{e.preventDefault();query=$('q').value.trim();draft=query;positions.search=0;render()}
+ }
+ if(page==='reader'){
+   if(!expanded)box.onscroll=readPosition
+   for(const event of ['wheel','touchmove','keydown'])box.addEventListener(event,()=>{
+     if(expanded){following=false;$('follow').hidden=false}
+     box.onscroll=readPosition
+   },{passive:true})
+   if(expanded)panel()
+   if(preserve)box.scrollTop=previous
+   else if(!expanded && positions['anchor'+id]>=0)$('s'+positions['anchor'+id]).scrollIntoView({block:'start'})
+ }else box.scrollTop=preserve?previous:positions[page]||0
+}
+function panel(){
+ clearTimeout(timer)
+ if(!expanded||page!=='reader')return
+ const done=cursor>=total()
+ playing=playing&&!done
+ if(saved.includes(id)) heard[id]=done?0:cursor
+ document.querySelectorAll('article mark').forEach(m=>m.replaceWith(m.textContent))
+ if(!done){
+  const sentence=$('s'+cursor),mark=document.createElement('mark')
+  mark.textContent=sentence.textContent
+  sentence.replaceChildren(mark)
+ }
+ $('follow').hidden=following||done
+ $('player').innerHTML='<section class="panel" aria-label="底部播放器"><div class="line"><span>'+icon('wave')+
+ (done?'已听完':(playing?'听读中':'已暂停')+' · 第 '+(cursor+1)+' / '+total()+' 句')+'</span>'+button('close','close','关闭播放器')+'</div>'+
+ progress(100*Math.min(cursor+1,total())/total())+'<div class="controls">'+button('prev','prev','上一句','',cursor===0)+
+ button('toggle',playing?'pause':'play',done?'重播':playing?'暂停':'继续','main')+button('next','next','下一句','',cursor>=total()-1)+'</div></section>'
+ if(following&&!done){
+   $('scroll').onscroll=null
+   const bounds=$('scroll').getBoundingClientRect(),s=$('s'+cursor).getBoundingClientRect()
+   if(s.bottom>bounds.bottom-6||s.top<bounds.top)$('s'+cursor).scrollIntoView({block:'center'})
+ }
+ if(playing)timer=setTimeout(()=>{cursor++;panel()},3800)
+}
+function change(next,story=id,autoplay=false){
+ if(page==='home'||page==='search')positions[page]=$('scroll').scrollTop
+ if(page==='reader'&&!expanded&&$('scroll').scrollTop>0)readPosition()
+ clearTimeout(timer)
+ notify()
+ page=next;id=story;expanded=playing=autoplay;following=true;cursor=heard[id]||0
+ render()
+}
+function play(){
+ if(expanded)return
+ if(cursor>=total())cursor=0
+ expanded=playing=following=true
+ render(true)
+ panel()
+}
+let deleting=-1,resumeAfterCancel=false
+$('remove').addEventListener('close',()=>{
+ if(resumeAfterCancel&&expanded&&!document.hidden){playing=true;panel()}
+ resumeAfterCancel=false
+})
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-do]')
+ if(!b || b.disabled)return
+ const [act,val]=b.dataset.do.split(':'),i=Number(val)
+ switch(act){
+  case 'scene':
+   from='home'
+   if(val==='search'){query=draft='rain';positions.search=0}
+   change(val==='listen'?'reader':val,saved[0]??0,val==='listen')
+   break
+  case 'settings':change('settings');break
+  case 'search':query=draft='';positions.search=0;change('search');$('q').focus();break
+  case 'back':change(page==='reader'?from:'home');break
+  case 'word':query=draft=val;positions.search=0;render();break
+  case 'open':from=page;change('reader',i);break
+  case 'save':
+   if(saved.includes(i)){
+     deleting=i
+     resumeAfterCancel=playing
+     if(playing){playing=false;panel()}
+     $('remove').showModal()
+   }else{
+     saved.unshift(i);positions.home=0
+     const next=document.createElement('template')
+     next.innerHTML=favorite(i)
+     b.replaceWith(next.content)
+     notify('已收藏，可离线阅读')
+   }
+   break
+  case 'cancel':$('remove').close();break
+  case 'remove':
+   resumeAfterCancel=false
+   $('remove').close()
+   saved.splice(saved.indexOf(deleting),1)
+   delete positions['pct'+deleting];delete positions['anchor'+deleting];delete heard[deleting]
+   if(page==='reader')change(from)
+   else render(true)
+   notify('已移除收藏')
+   break
+  case 'listen':play();break
+  case 'close':clearTimeout(timer);expanded=playing=false;render(true);break
+  case 'prev':cursor=Math.max(0,cursor-1);following=true;panel();break
+  case 'next':cursor=Math.min(total()-1,cursor+1);following=true;panel();break
+  case 'toggle':if(cursor>=total())cursor=0;playing=!playing;panel();break
+  case 'follow':following=true;panel();break
+  case 'font':font=i;render(true);break
+  case 'spacing':spacing=i;render(true);break
+ }
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){playing=false;panel()}})
+render()
+</script>
+</body>
+</html>
